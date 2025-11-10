@@ -1,0 +1,26 @@
+{
+    "ru": {
+        "language_selected": "Вы выбрали Русский язык",
+        "out_of_event": "{name} вышел из школы в   {time_event_clean}",
+        "in_of_event": "{name} вошёл в школу в {time_event_clean}",
+        "notification_er": "Пожалуйста, укажите имя ребёнка после команды.",
+        "out":"Вышел: {time_event_clean}",
+        "in": "Вошёл: {time_event_clean}",
+        "subscribe_success": "Вы успешно подписались на уведомления для {name_user}.",
+        "unsubscribe_success": "Вы отписаны от событий пользователя {name_user}.",
+        "unsubscribe_success_error": "У вас нет подписки на пользователя {name_user}.",
+        "not_user":"Пользователь с именем {name_user} не найден."
+    },
+    "uz": {
+        "language_selected": "Siz O'zbek tilini tanladingiz",
+        "out_of_event": "{name} maktabdan chiqdi  {time_event_clean}",
+        "in_of_event": "{name} maktabga kirdi  {time_event_clean}",
+        "notification_er": "Iltimos, buyruqdan so'ng bolaning ismini kiriting.",
+        "out":"Chiqdi: {time_event_clean}",
+        "in": "Kirdi: {time_event_clean}",
+        "subscribe_success": "{name_user} uchun bildirishnomalarga muvaffaqiyatli obuna bo'ldingiz.",
+        "unsubscribe_success": "{name_user} foydalanuvchisining voqealaridan obunangiz bekor qilindi.",
+        "unsubscribe_success_error": "{name_user} foydalanuvchisiga obunangiz yo'q.",
+        "not_user":"{name_user} ismli foydalanuvchi topilmadi."
+    }
+}

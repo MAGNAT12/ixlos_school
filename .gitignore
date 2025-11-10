@@ -1,0 +1,5 @@
+.env
+venv
+test.py
+test2.py
+telebot.db

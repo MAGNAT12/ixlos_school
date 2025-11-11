@@ -355,9 +355,14 @@ def history(message):
 
 @bot.message_handler(commands=['start'])
 def start(message):
-
     cursor.execute("SELECT lang FROM language WHERE id_user_get = ?", (message.chat.id,))
     row = cursor.fetchone()
+
+    markup = InlineKeyboardMarkup()
+    markup.row(
+        InlineKeyboardButton("Ru 🇷🇺", callback_data="ru"),
+        InlineKeyboardButton("Uz 🇺🇿", callback_data="uz")
+    )
 
     if row:
         lang = row[0]
@@ -366,16 +371,16 @@ def start(message):
         else:
             bot.send_message(message.chat.id, "Выбран язык: Русский 🇷🇺\nДоступные команды: /sub, /unsub, /history")
 
-        markup = InlineKeyboardMarkup()
-        markup.row(
-            InlineKeyboardButton("Ru", callback_data="ru"),
-            InlineKeyboardButton("Uz", callback_data="uz")
+        bot.send_message(message.chat.id, "Выберите язык / Tilni tanlang:", reply_markup=markup)
+
+    else:
+        bot.send_message(
+            message.chat.id,
+            "Salom! / Привет! 👋\nIltimos, tilni tanlang / Пожалуйста, выберите язык:",
+            reply_markup=markup
         )
-        
-        bot.send_message(message.chat.id, "Выберити язык / Tilni tanlang:", reply_markup=markup)
 
-
-@bot.callback_query_handler(func=lambda call: call.data in ["ru", "uz"])
+@bot.callback_query_handler(func=lambda call:call.data in ["ru", "uz"])
 def callback(call):
     cursor.execute("SELECT lang FROM language WHERE id_user_get = ?", (call.message.chat.id,))
     row = cursor.fetchone()
@@ -384,7 +389,7 @@ def callback(call):
         cursor.execute("UPDATE language SET lang = ? WHERE id_user_get = ?", (call.data, call.message.chat.id))
     else:
         cursor.execute("INSERT INTO language (id_user_get, lang) VALUES (?, ?)", (call.message.chat.id, call.data))
-    
+
     connect.commit()
 
     text = get_text(call.message.chat.id, "language_selected")
@@ -395,6 +400,7 @@ def callback(call):
         message_id=call.message.message_id,
         reply_markup=None
     )
+  
 
 
 if __name__ == '__main__':

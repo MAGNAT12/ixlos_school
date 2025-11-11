@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 import os
 
 load_dotenv()
+
 # языковые данные
 with open("lang.json", "r", encoding="utf-8") as f:
     lang_data = json.load(f)
@@ -39,7 +40,7 @@ tz_uz = pytz.timezone('Asia/Tashkent')
 now = datetime.now(tz_uz).date()
 start_day = tz_uz.localize(datetime.combine(now, datetime.min.time()))
 end_day = tz_uz.localize(datetime.combine(now, datetime.max.time()))
-step = timedelta(hours=2)
+step = timedelta(minutes=10)
 
 # db
 connect = sqlite3.connect('telebot.db', check_same_thread=False)
@@ -83,7 +84,7 @@ def chek_out():
             "AcsEventCond": {
                 "searchID": "1",
                 "searchResultPosition": 0,
-                "maxResults": 1000,
+                "maxResults": 100,
                 "major": 5,
                 "minor": 75,
                 "startTime": start_time_str,
@@ -114,7 +115,7 @@ def chek_input():
             "AcsEventCond": {
                 "searchID": "1",
                 "searchResultPosition": 0,
-                "maxResults": 1000,
+                "maxResults": 100,
                 "major": 5,
                 "minor": 75,
                 "startTime": start_time_str,
@@ -224,7 +225,6 @@ def monitor_events():
 
 @bot.message_handler(commands=['test'])
 def test(message):
-
     parts = message.text.split(maxsplit=1)
 
     if len(parts) < 2:
@@ -237,7 +237,9 @@ def test(message):
     found_out = False
     found_in = False
 
-    #output
+    # ========================
+    # Выход
+    # ========================
     result_out = chek_out()
     info_list_out = []
 
@@ -248,8 +250,19 @@ def test(message):
         except Exception as e:
             print(f"Ошибка при обработке чанка: {e}")
 
+    out_texts = []
+    for ev in info_list_out:
+        time_event = ev.get("time", "Без времени")
+        time_event_clean = time_event.split("+")[0].replace("T", " ")
+        name = ev.get("name", "Без имени")
 
-    #input
+        if name.strip().lower() == name_user.strip().lower():
+            out_texts.append(f"{name} вышел в {time_event_clean}")
+            found_out = True
+
+    # ========================
+    # Вход
+    # ========================
     result_in = chek_input()
     info_list_in = []
 
@@ -260,29 +273,33 @@ def test(message):
         except Exception as e:
             print(f"Ошибка при обработке чанка input: {e}")
 
-    for ev in info_list_out:
-        time_event = ev.get("time", "Без времени")
-        time_event_clean = time_event.split("+")[0].replace("T", " ")
-        name = ev.get("name", "Без имени")
-
-        if name == name_user:
-            text = get_text(message.chat.id, "out", time_event_clean=time_event_clean)
-            bot.send_message(message.chat.id, text)
-            found_out = True
-
+    in_texts = []
     for ev in info_list_in:
+        print("IN: ", ev)
         time_event = ev.get("time", "Без времени")
         time_event_clean = time_event.split("+")[0].replace("T", " ")
         name = ev.get("name", "Без имени")
 
-        if name == name_user:
-            text = get_text(message.chat.id, "in", time_event_clean=time_event_clean)
-            bot.send_message(message.chat.id, text)
+        if name.strip().lower() == name_user.strip().lower():
+            # Вместо get_text используем прямой вывод
+            in_texts.append(f"{name} вошел в {time_event_clean}")
             found_in = True
 
-    if not found_out and not found_in:
+
+    # ========================
+    # Отправляем один раз
+    # ========================
+    final_text = ""
+    if out_texts:
+        final_text += "Выходы:\n" + "\n".join(out_texts) + "\n\n"
+    if in_texts:
+        final_text += "Входы:\n" + "\n".join(in_texts)
+
+    if final_text:
+        bot.send_message(message.chat.id, final_text)
+    else:
         bot.send_message(message.chat.id, f"Пользователь {name_user} не найден.")
-    
+ 
 
 @bot.message_handler(commands=['sub'])
 def subscribe_test(message):
